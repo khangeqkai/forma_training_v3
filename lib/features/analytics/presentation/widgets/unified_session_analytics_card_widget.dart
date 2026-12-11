@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import '../analytics_strings.dart';
 import '../services/session_display_service.dart';
 import '../../../../core/theme/app_theme.dart';
@@ -14,6 +16,15 @@ import '../../domain/services/rep_hand_resolver.dart';
 class UnifiedSessionAnalyticsCardWidget extends ConsumerWidget {
   static const double _barWidth = 24;
   static const double _chartHeight = 168;
+
+  /// Each bar's share of the width at least: the bar and a gap.
+  static const double _slotWidth = 32;
+
+  /// Room for the "100%" axis label.
+  static const double _axisLabelWidth = 40;
+
+  static const double _maxPercent = 150;
+  static const double _percentStep = 50;
 
   final TrainingSessionAnalyticsEntity session;
   final List<TrainingBreakdownAnalyticsEntity> breakdownRecords;
@@ -84,18 +95,11 @@ child: Column(
 
               SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md)),
 
-              // Visual completion bar chart (all reps including rest)
+              // Hold time against plan, one bar per work rep
               _buildCompletionBarChart(context, breakdownRecords),
             ],
           ),
 );
-  }
-
-  /// Work reps show their work-rep number like the other cards; rests have
-  /// no number.
-  String _repLabel(TrainingBreakdownAnalyticsEntity rep) {
-    if (rep.isRestRep) return AnalyticsStrings.restLabel;
-    return AnalyticsStrings.repLabel(session.workRepNumber(rep));
   }
 
   /// Get target duration for a specific rep from profile snapshot
@@ -115,258 +119,168 @@ child: Column(
     return repSnapshot.durationSeconds.toDouble();
   }
 
+  /// Hold time against the planned hold, in percent (0 for a skipped rep).
+  double _completion(TrainingBreakdownAnalyticsEntity rep) {
+    if (rep.isSkipped) return 0;
+    final target = _getTargetDuration(rep);
+    if (target == null || target <= 0) return rep.isSuccess ? 100 : 0;
+    return (rep.actualDurationSeconds / target * 100).clamp(0.0, _maxPercent);
+  }
+
+  /// One bar per work rep, numbered within its set, with each set named once
+  /// under its reps. Rests stay in the rep list: their bar would only say
+  /// whether a rest was cut short.
   Widget _buildCompletionBarChart(
     BuildContext context,
     List<TrainingBreakdownAnalyticsEntity> allReps,
   ) {
-    // Group reps by set and sort by rep_index to maintain order (work + rest)
-    final setGroups = <int, List<TrainingBreakdownAnalyticsEntity>>{};
-    for (var rep in allReps) {
-      if (!setGroups.containsKey(rep.setIndex)) {
-        setGroups[rep.setIndex] = [];
+    // Bars and labels read the same list, in playing order
+    final reps = allReps.where((r) => !r.isRestRep).toList()
+      ..sort((a, b) => a.setIndex != b.setIndex
+          ? a.setIndex.compareTo(b.setIndex)
+          : a.repIndex.compareTo(b.repIndex));
+    if (reps.isEmpty) return const SizedBox.shrink();
+
+    final textTheme = Theme.of(context).textTheme;
+    final primary = Theme.of(context).colorScheme.primary;
+    final axisStyle = textTheme.labelMedium
+        ?.copyWith(color: primary.withValues(alpha: AppOpacity.x60));
+
+    // Each set with its number of reps, in order
+    final setRuns = <(int, int)>[];
+    for (final rep in reps) {
+      if (setRuns.isNotEmpty && setRuns.last.$1 == rep.setIndex) {
+        setRuns.last = (rep.setIndex, setRuns.last.$2 + 1);
+      } else {
+        setRuns.add((rep.setIndex, 1));
       }
-      setGroups[rep.setIndex]!.add(rep);
     }
 
-    // Sort reps within each set by rep_index
-    for (var reps in setGroups.values) {
-      reps.sort((a, b) => a.repIndex.compareTo(b.repIndex));
-    }
-
-    final sortedSetIndices = setGroups.keys.toList()..sort();
-
-    // Create bar groups for each rep (including rest)
-    final barGroups = <BarChartGroupData>[];
-    int xIndex = 0;
-
-    for (var setIndex in sortedSetIndices) {
-      final repsInSet = setGroups[setIndex]!;
-
-      for (var rep in repsInSet) {
-        // Calculate duration completion percentage
-        final targetDuration = _getTargetDuration(rep);
-        final double barHeight;
-        final Color color;
-
-        if (rep.isSkipped) {
-          // Skipped reps = 0%
-          barHeight = 0.0;
-          color = Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x30);
-        } else if (targetDuration != null && targetDuration > 0) {
-          // Show actual_duration / target_duration as percentage
-          barHeight = (rep.actualDurationSeconds / targetDuration * 100).clamp(0.0, 150.0);
-
-          color = _outcomeColor(context, rep);
-        } else {
-          // No target duration available - show as 100% if success
-          barHeight = rep.isSuccess ? 100.0 : 0.0;
-          color = _outcomeColor(context, rep);
-        }
-
-        barGroups.add(
-          BarChartGroupData(
-            x: xIndex,
-            barRods: [
-              BarChartRodData(
-                toY: barHeight,
-                // A failed rep is an outline, as on "Where it got hard"
-                color: _isFailed(rep) ? Colors.transparent : color,
-                borderSide: _isFailed(rep)
-                    ? const BorderSide(color: AppColors.danger)
-                    : null,
-                width: _barWidth,
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(AppBorderRadius.xs),
-                  topRight: Radius.circular(AppBorderRadius.xs),
-                ),
+    final barGroups = [
+      for (var i = 0; i < reps.length; i++)
+        BarChartGroupData(
+          x: i,
+          barRods: [
+            BarChartRodData(
+              toY: _completion(reps[i]),
+              // A failed rep is an outline, as on "Where it got hard"
+              color: _isFailed(reps[i])
+                  ? Colors.transparent
+                  : _outcomeColor(context, reps[i]),
+              borderSide: _isFailed(reps[i])
+                  ? const BorderSide(color: AppColors.danger)
+                  : null,
+              width: _barWidth,
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(AppBorderRadius.xs),
+                topRight: Radius.circular(AppBorderRadius.xs),
               ),
-            ],
-            barsSpace: 2, // Tight spacing between bars in same set
-          ),
-        );
-        xIndex++;
-      }
-    }
+            ),
+          ],
+        ),
+    ];
 
-    // Calculate minimum width needed for bars (20px per bar + 2px spacing)
-    final minWidth = allReps.length * 22.0;
-    final shouldScroll = minWidth > MediaQuery.of(context).size.width - 64; // Account for padding
+    final chart = BarChartData(
+      // Equal slots: bar i is centred in slot i, so the set row lines up
+      alignment: BarChartAlignment.spaceAround,
+      maxY: _maxPercent,
+      minY: 0,
+      barGroups: barGroups,
+      gridData: FlGridData(
+        show: true,
+        drawVerticalLine: false,
+        horizontalInterval: _percentStep,
+        getDrawingHorizontalLine: (value) => FlLine(
+          color: primary.withValues(alpha: AppOpacity.x10),
+          strokeWidth: AppBorderWidth.hairline,
+        ),
+      ),
+      titlesData: FlTitlesData(
+        leftTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: _axisLabelWidth,
+            interval: _percentStep,
+            getTitlesWidget: (value, meta) {
+              // The top line has no label: it would be cut off at the edge
+              if (value >= _maxPercent) return const SizedBox.shrink();
+              return Text(
+                AnalyticsStrings.percentLabel(value.toInt()),
+                style: axisStyle,
+                maxLines: 1,
+              );
+            },
+          ),
+        ),
+        rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        bottomTitles: AxisTitles(
+          sideTitles: SideTitles(
+            showTitles: true,
+            reservedSize: AppSpacing.lg,
+            interval: 1,
+            getTitlesWidget: (value, meta) {
+              final index = value.toInt();
+              if (index < 0 || index >= reps.length) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(
+                  '${session.workRepNumber(reps[index])}',
+                  style: axisStyle,
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+      borderData: FlBorderData(show: false),
+      barTouchData: BarTouchData(enabled: false),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Bar chart with horizontal scroll
-        SizedBox(
-          height: _chartHeight,
-          child: shouldScroll
-              ? SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: SizedBox(
-                    width: minWidth,
-                    child: BarChart(
-                      BarChartData(
-                        alignment: BarChartAlignment.start,
-                        maxY: 150,
-                        minY: 0,
-                        barGroups: barGroups,
-                  gridData: FlGridData(
-                    show: true,
-                    drawVerticalLine: false,
-                    horizontalInterval: 50,
-                    getDrawingHorizontalLine: (value) {
-                      return FlLine(
-                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
-                        strokeWidth: 1,
-                      );
-                    },
-                  ),
-                  titlesData: FlTitlesData(
-                    leftTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 32,
-                        interval: 50,
-                        getTitlesWidget: (value, meta) {
-                          return Text(
-                            '${value.toInt()}%',
-                            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                  color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                                ),
-                          );
-                        },
-                      ),
-                    ),
-                    rightTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    topTitles: const AxisTitles(
-                      sideTitles: SideTitles(showTitles: false),
-                    ),
-                    bottomTitles: AxisTitles(
-                      sideTitles: SideTitles(
-                        showTitles: true,
-                        reservedSize: 32,
-                        interval: 1,
-                        getTitlesWidget: (value, meta) {
-                          final index = value.toInt();
-                          if (index < 0 || index >= allReps.length) {
-                            return const SizedBox.shrink();
-                          }
-
-                          final rep = allReps[index];
-
-                          // Show rep number within its set
-                          return Padding(
-                            padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  _repLabel(rep),
-                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                                      ),
-                                ),
-                                Text(
-                                  AnalyticsStrings.setLabel(rep.setIndex),
-                                  style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                                      ),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                        borderData: FlBorderData(show: false),
-                        barTouchData: BarTouchData(enabled: false),
-                      ),
-                    ),
-                  ),
-                )
-              : BarChart(
-                  BarChartData(
-                    alignment: BarChartAlignment.center,
-                    maxY: 150,
-                    minY: 0,
-                    barGroups: barGroups,
-                    gridData: FlGridData(
-                      show: true,
-                      drawVerticalLine: false,
-                      horizontalInterval: 50,
-                      getDrawingHorizontalLine: (value) {
-                        return FlLine(
-                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x10),
-                          strokeWidth: 1,
-                        );
-                      },
-                    ),
-                    titlesData: FlTitlesData(
-                      leftTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 32,
-                          interval: 50,
-                          getTitlesWidget: (value, meta) {
-                            return Text(
-                              '${value.toInt()}%',
-                              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x60),
-                                  ),
-                            );
-                          },
-                        ),
-                      ),
-                      rightTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      topTitles: const AxisTitles(
-                        sideTitles: SideTitles(showTitles: false),
-                      ),
-                      bottomTitles: AxisTitles(
-                        sideTitles: SideTitles(
-                          showTitles: true,
-                          reservedSize: 32,
-                          interval: 1,
-                          getTitlesWidget: (value, meta) {
-                            final index = value.toInt();
-                            if (index < 0 || index >= allReps.length) {
-                              return const SizedBox.shrink();
-                            }
-
-                            final rep = allReps[index];
-
-                            // Show rep number within its set
-                            return Padding(
-                              padding: EdgeInsets.only(top: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    _repLabel(rep),
-                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70),
-                                        ),
-                                  ),
-                                  Text(
-                                    AnalyticsStrings.setLabel(rep.setIndex),
-                                    style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                                          color: Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x50),
-                                        ),
-                                  ),
-                                ],
+        LayoutBuilder(
+          builder: (context, constraints) {
+            // Bars keep at least one slot each; a long workout scrolls
+            final plotWidth = math.max(
+              constraints.maxWidth - _axisLabelWidth,
+              reps.length * _slotWidth,
+            );
+            final slot = plotWidth / reps.length;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: SizedBox(
+                width: plotWidth + _axisLabelWidth,
+                child: Column(
+                  children: [
+                    SizedBox(height: _chartHeight, child: BarChart(chart)),
+                    Padding(
+                      padding: const EdgeInsets.only(left: _axisLabelWidth),
+                      child: Row(
+                        children: [
+                          for (final (setIndex, count) in setRuns)
+                            SizedBox(
+                              width: slot * count,
+                              child: _SetSpan(
+                                // A one-rep set has one slot: "Set 1"
+                                // would not fit
+                                label: count == 1
+                                    ? AnalyticsStrings.setShort(setIndex)
+                                    : AnalyticsStrings.setName(setIndex),
+                                style: axisStyle,
                               ),
-                            );
-                          },
-                        ),
+                            ),
+                        ],
                       ),
                     ),
-                    borderData: FlBorderData(show: false),
-                    barTouchData: BarTouchData(enabled: false),
-                  ),
+                  ],
                 ),
+              ),
+            );
+          },
         ),
 
         SizedBox(height: ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm)),
@@ -382,7 +296,6 @@ child: Column(
               _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x70), AnalyticsStrings.statusDone),
               _buildLegendItem(context, Colors.transparent, AnalyticsStrings.statusFailed,
                   outline: AppColors.danger),
-              _buildLegendItem(context, AppColors.rest.withValues(alpha: AppOpacity.x70), AnalyticsStrings.statusRest),
               _buildLegendItem(context, Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x20), AnalyticsStrings.statusSkipped),
             ],
           ),
@@ -394,12 +307,11 @@ child: Column(
   bool _isFailed(TrainingBreakdownAnalyticsEntity rep) =>
       !rep.isRestRep && !rep.isSkipped && !rep.isSuccess;
 
-  /// Done white, rest the live rest blue, skipped faint; failed is drawn as
-  /// a red outline by the caller.
+  /// Done white, skipped faint; failed is drawn as a red outline by the
+  /// caller.
   Color _outcomeColor(
       BuildContext context, TrainingBreakdownAnalyticsEntity rep) {
     final primary = Theme.of(context).colorScheme.primary;
-    if (rep.isRestRep) return AppColors.rest.withValues(alpha: AppOpacity.x70);
     if (rep.isSkipped) return primary.withValues(alpha: AppOpacity.x20);
     return primary.withValues(alpha: AppOpacity.x70);
   }
@@ -428,5 +340,36 @@ child: Column(
       ],
     );
   }
+}
 
+/// A set's name under its bars, with a hairline over the span.
+class _SetSpan extends StatelessWidget {
+  final String label;
+  final TextStyle? style;
+
+  const _SetSpan({required this.label, required this.style});
+
+  @override
+  Widget build(BuildContext context) {
+    final line = Theme.of(context)
+        .colorScheme
+        .primary
+        .withValues(alpha: AppOpacity.x20);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xs),
+      child: Container(
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: line)),
+        ),
+        alignment: Alignment.center,
+        child: Text(
+          label,
+          style: style,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ),
+    );
+  }
 }

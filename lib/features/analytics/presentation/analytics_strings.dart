@@ -126,10 +126,11 @@ abstract final class AnalyticsStrings {
       'Pull duration: ${seconds}s \u2022 Longer windows measure endurance, '
       'shorter windows measure explosive sustainability';
   static String setOfTotal(int set, int total) => 'Set $set/$total';
-  static String repLabel(int n) => 'R$n';
   static const String restLabel = 'Rest';
   static String repName(int n) => 'Rep $n';
-  static String setLabel(int n) => 'S$n';
+  static String setName(int n) => 'Set $n';
+  static String setShort(int n) => 'S$n';
+  static String percentLabel(int n) => '$n%';
   static const String leftHand = 'Left Hand';
   static const String rightHand = 'Right Hand';
   static String targetUnavailable(String reason) => '(no target: $reason)';
@@ -165,7 +166,6 @@ abstract final class AnalyticsStrings {
   static const String noDataToAnalyze = 'No data to analyze';
   static const String statusDone = 'Done';
   static const String statusFailed = 'Failed';
-  static const String statusRest = 'Rest';
   static const String statusSkipped = 'Skipped';
   static String sessionWhenAndWhere(String when, String? device) =>
       device == null ? when : '$when • $device';

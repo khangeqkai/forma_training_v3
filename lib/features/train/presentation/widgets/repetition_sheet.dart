@@ -23,8 +23,8 @@ class RepetitionChoice {
 /// the target on labelled wheels. A rest has no target.
 ///
 /// Adding opens on the workout's last numbers and the other hand, and can add
-/// several reps at once: "How many", switching hands each rep, with a rest
-/// between. In kg each hand has its own target (hands differ in strength); a
+/// several reps at once: "How many", in an order (switching hands each rep,
+/// one hand then the other, or one hand only), with a rest between. In kg each hand has its own target (hands differ in strength); a
 /// % target is of each hand's own max, so one wheel serves both.
 ///
 /// Editing keeps the rep's kind (the editor changes only its numbers), so the
@@ -49,9 +49,10 @@ class RepetitionSheet extends StatefulWidget {
   final Repetition? editing;
 
   // Sheet height without the "How many" rows, and the extra rows, on the
-  // 8-point grid.
+  // 8-point grid. The order choices take up to two lines of chips.
   static const double _baseHeight = 440;
   static const double _rowHeight = AppComponentHeights.buttonLarge;
+  static const double _orderChoiceHeight = 104;
   static const double _orderLineHeight = 24;
 
   // Wheel ranges: 1–300 s hold, 1–200 % or kg target; up to 30 reps at once.
@@ -80,7 +81,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
   late int _leftKg;
   late int _rightKg;
   int _count = 1;
-  bool _switchHands = true;
+  RepOrder _handOrder = RepOrder.alternate;
   late int _restBetween;
 
   /// Set once the user moves the target wheel. Until then an edited rep
@@ -99,7 +100,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
       !_isRest &&
       widget.editing!.targetLoad == null &&
       !_targetMoved;
-  bool get _perHandKg => !widget.isPercentageMode && _several && _switchHands;
+  bool get _perHandKg => !widget.isPercentageMode && _run.usesBothHands;
 
   static int _wheelValue(double? value, int first) =>
       (value?.round() ?? first).clamp(1, RepetitionSheet._maxTarget);
@@ -147,7 +148,7 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
   RepetitionRun get _run => RepetitionRun(
         firstHand: _type,
         count: _several ? _count : 1,
-        switchHands: _switchHands,
+        order: _handOrder,
         holdSeconds: _seconds,
         leftTarget: (widget.isPercentageMode ? _percent : _leftKg).toDouble(),
         rightTarget: (widget.isPercentageMode ? _percent : _rightKg).toDouble(),
@@ -220,8 +221,9 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
     var height = RepetitionSheet._baseHeight;
     if (_adding && !_isRest) height += RepetitionSheet._rowHeight;
     if (_several) {
-      height +=
-          RepetitionSheet._rowHeight * 2 + RepetitionSheet._orderLineHeight;
+      height += RepetitionSheet._orderChoiceHeight +
+          RepetitionSheet._rowHeight +
+          RepetitionSheet._orderLineHeight;
     }
     final media = MediaQuery.of(context);
     final room = media.size.height - media.padding.vertical - AppSpacing.xl;
@@ -314,36 +316,11 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                     ],
                   ),
                 ),
-                if (_adding && !_isRest)
-                  StepperRow(
-                    label: TrainStrings.howMany,
-                    valueText: '$_count',
-                    value: _count,
-                    step: 1,
-                    min: 1,
-                    max: RepetitionSheet._maxCount,
-                    lessLabel: TrainStrings.fewer,
-                    moreLabel: TrainStrings.more,
-                    onChanged: (v) => setState(() => _count = v),
-                  ),
                 if (_several) ...[
-                  SizedBox(
-                    height: RepetitionSheet._rowHeight,
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            TrainStrings.switchHandsEachRep,
-                            style: textTheme.bodyMedium
-                                ?.copyWith(color: colorScheme.onSurface),
-                          ),
-                        ),
-                        Switch(
-                          value: _switchHands,
-                          onChanged: (v) => setState(() => _switchHands = v),
-                        ),
-                      ],
-                    ),
+                  _OrderSelector(
+                    firstHand: _type,
+                    selected: _handOrder,
+                    onSelected: (order) => setState(() => _handOrder = order),
                   ),
                   StepperRow(
                     label: TrainStrings.restBetween,
@@ -371,6 +348,20 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
                     ),
                   ),
                 ],
+                // Last before the button: the rows for several reps appear
+                // above it, so its + stays under the finger.
+                if (_adding && !_isRest)
+                  StepperRow(
+                    label: TrainStrings.howMany,
+                    valueText: '$_count',
+                    value: _count,
+                    step: 1,
+                    min: 1,
+                    max: RepetitionSheet._maxCount,
+                    lessLabel: TrainStrings.fewer,
+                    moreLabel: TrainStrings.more,
+                    onChanged: (v) => setState(() => _count = v),
+                  ),
                 SizedBox(height: gap),
                 FilledButton(
                   onPressed: _needsTarget ? null : _confirm,
@@ -380,6 +371,53 @@ class _RepetitionSheetState extends State<RepetitionSheet> {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// The order of the hands when adding several reps, as theme chips named
+/// from the hand the run starts on: "Switch each rep", "Left, then right",
+/// "Left only".
+class _OrderSelector extends StatelessWidget {
+  final RepetitionType firstHand;
+  final RepOrder selected;
+  final ValueChanged<RepOrder> onSelected;
+
+  const _OrderSelector({
+    required this.firstHand,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isLeft = firstHand == RepetitionType.left;
+    final first =
+        isLeft ? TrainStrings.leftHandLabel : TrainStrings.rightHandLabel;
+    final other =
+        isLeft ? TrainStrings.rightHandLabel : TrainStrings.leftHandLabel;
+    final options = [
+      (RepOrder.alternate, TrainStrings.orderAlternate),
+      (RepOrder.oneHandThenOther, TrainStrings.orderOneThenOther(first, other)),
+      (RepOrder.sameHand, TrainStrings.orderSameHand(first)),
+    ];
+    final spacing = ResponsiveUtils.responsiveSpacing(context, AppSpacing.sm);
+    return Semantics(
+      label: TrainStrings.repOrder,
+      container: true,
+      child: Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: [
+          for (final (order, label) in options)
+            ChoiceChip(
+              label: Text(label),
+              selected: order == selected,
+              showCheckmark: false,
+              onSelected: (_) => onSelected(order),
+            ),
+        ],
       ),
     );
   }

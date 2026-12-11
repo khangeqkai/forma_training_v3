@@ -67,10 +67,22 @@ class TrainingDisplayWidget extends ConsumerWidget {
         displayEntity.state == TrainingDisplayState.activeReading ||
             displayEntity.state == TrainingDisplayState.hold;
 
-    return AnimatedOpacity(
-      opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
-      duration: const Duration(milliseconds: 200),
-      child: display,
+    // The Positioned must be this widget's outermost child: it is placed
+    // directly in the caller's Stack. Wrapped in anything else, a release
+    // build throws while laying it out and shows Flutter's grey error box
+    // over the whole screen (a debug build only logs it).
+    return Positioned(
+      top: _getTopPosition(context),
+      left: 0,
+      right: 0,
+      child: Transform.translate(
+        offset: const Offset(0, -35),
+        child: AnimatedOpacity(
+          opacity: readingsStale && showsLiveData ? AppOpacity.x30 : 1,
+          duration: const Duration(milliseconds: 200),
+          child: display,
+        ),
+      ),
     );
   }
   
@@ -289,36 +301,24 @@ class TrainingDisplayWidget extends ConsumerWidget {
     );
   }
   
+  /// The readout's box; [build] places it on the screen.
   Widget _buildContainer({
     required BuildContext context,
     required DisplayStyleEntity style,
     required Widget child,
   }) {
-    return Positioned(
-      top: _getTopPosition(context),
-      left: 0,
-      right: 0,
-      child: Transform.translate(
-        offset: const Offset(0, -35),
-        child: AnimatedOpacity(
-          duration: style.animationDuration,
-          curve: style.animationCurve,
-          opacity: 1.0,
-          child: Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(
-              horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
-              vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
-            ),
-            decoration: BoxDecoration(
-              color: style.backgroundColor,
-              borderRadius: AppBorderRadii.lg,
-              border: _getBorder(context, style),
-            ),
-            child: child,
-          ),
-        ),
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: ResponsiveUtils.responsiveSpacing(context, AppSpacing.lg),
+        vertical: ResponsiveUtils.responsiveSpacing(context, AppSpacing.md),
       ),
+      decoration: BoxDecoration(
+        color: style.backgroundColor,
+        borderRadius: AppBorderRadii.lg,
+        border: _getBorder(context, style),
+      ),
+      child: child,
     );
   }
   

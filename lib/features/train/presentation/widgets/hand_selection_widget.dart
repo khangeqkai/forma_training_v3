@@ -23,8 +23,8 @@ class HandSelectionWidget extends ConsumerWidget {
       opacity: hasData ? 1.0 : 0.0, // Fade based on data availability
       child: LayoutBuilder(
         builder: (context, constraints) {
-          // Calculate half width of the available space (matching KG container)
-          final containerWidth = constraints.maxWidth / 2;
+          // Two boxes side by side with a gap between them
+          final containerWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
           final containerHeight = ResponsiveUtils.responsiveSpacing(context, AppComponentSizes.handContainer);
           
           return Row(
@@ -40,7 +40,8 @@ class HandSelectionWidget extends ConsumerWidget {
                 alignment: Alignment.topLeft,
                 padding: const EdgeInsets.only(left: AppSpacing.md, top: AppSpacing.sm),
               ),
-              
+              AppSizedBox.widthSm,
+
               // Right Container (R) - Half width of KG container
               _buildHandContainer(
                 context: context,

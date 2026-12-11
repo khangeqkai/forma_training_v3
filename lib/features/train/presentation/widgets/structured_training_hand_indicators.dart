@@ -104,6 +104,7 @@ class StructuredTrainingHandIndicators extends ConsumerWidget {
                       ),
                     ),
                   ),
+                  AppSizedBox.widthSm,
                   // Right side polygon
                   Expanded(
                     child: Container(
@@ -176,7 +177,8 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
       opacity: hasData ? 1.0 : 0.0,
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final containerWidth = constraints.maxWidth / 2;
+          // Two boxes side by side with a gap between them
+          final containerWidth = (constraints.maxWidth - AppSpacing.sm) / 2;
           final containerHeight = ResponsiveUtils.responsiveSpacing(
               context, AppComponentSizes.handContainer);
 
@@ -193,6 +195,7 @@ class StructuredTrainingHandSelectionWidget extends ConsumerWidget {
           return Row(
             children: [
               box(RepetitionType.left, 'Left hand'),
+              AppSizedBox.widthSm,
               box(RepetitionType.right, 'Right hand'),
             ],
           );

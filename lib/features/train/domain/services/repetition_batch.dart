@@ -1,14 +1,27 @@
 import '../entities/repetition_entity.dart';
 import '../entities/set_entity.dart';
 
+/// The order of the hands in a run of reps.
+enum RepOrder {
+  /// L R L R: the hand changes every rep.
+  alternate,
+
+  /// L L L R R R: the first hand's reps, then the other hand's. With an odd
+  /// count the first hand gets the extra rep.
+  oneHandThenOther,
+
+  /// L L L L: every rep on the first hand.
+  sameHand,
+}
+
 /// Work reps added from one rep sheet: [count] reps starting on [firstHand],
-/// switching hands each rep or not, with a rest of [restBetweenSeconds]
-/// between two reps (0 adds none).
+/// in [order], with a rest of [restBetweenSeconds] between two reps (0 adds
+/// none).
 class RepetitionRun {
   const RepetitionRun({
     required this.firstHand,
     required this.count,
-    required this.switchHands,
+    required this.order,
     required this.holdSeconds,
     required this.leftTarget,
     required this.rightTarget,
@@ -18,7 +31,7 @@ class RepetitionRun {
 
   final RepetitionType firstHand;
   final int count;
-  final bool switchHands;
+  final RepOrder order;
   final int holdSeconds;
 
   /// Each hand's target in the workout's unit. A hand the run trains must
@@ -37,11 +50,19 @@ class RepetitionRun {
 
   /// The hand of the rep at [index] (0-based).
   RepetitionType handAt(int index) {
-    if (!switchHands || index.isEven) return firstHand;
+    final onFirstHand = switch (order) {
+      RepOrder.alternate => index.isEven,
+      RepOrder.oneHandThenOther => index < (count + 1) ~/ 2,
+      RepOrder.sameHand => true,
+    };
+    if (onFirstHand) return firstHand;
     return firstHand == RepetitionType.left
         ? RepetitionType.right
         : RepetitionType.left;
   }
+
+  /// Whether the run trains both hands.
+  bool get usesBothHands => order != RepOrder.sameHand && count > 1;
 
   /// The reps and rests in playing order, each with an id from [newId].
   List<RepetitionEntity> build(String Function() newId) {

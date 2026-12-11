@@ -275,14 +275,15 @@ child: Column(
     // Determine status text and color
     // One meaning per colour, as on "Where it got hard": failed is red,
     // rest is the live rest blue, done and skipped are white.
-    final String statusText;
+    // A rest has no outcome: its name is the whole title
+    final String? statusText;
     final Color statusColor;
     final Color dotColor;
     final neutral =
         Theme.of(context).colorScheme.primary.withValues(alpha: AppOpacity.x80);
 
     if (rep.isRestRep) {
-      statusText = AnalyticsStrings.statusRest;
+      statusText = null;
       statusColor = neutral;
       dotColor = AppColors.rest;
     } else if (rep.isSkipped) {
@@ -343,16 +344,18 @@ child: Column(
                             fontWeight: FontWeight.w600,
                           ),
                     ),
-                    SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
-                    Text(
-                      statusText,
-                      style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            color: statusColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                        ),
-                      ],
-                    ),
+                    if (statusText != null) ...[
+                      SizedBox(width: ResponsiveUtils.responsiveSpacing(context, AppSpacing.xs)),
+                      Text(
+                        statusText,
+                        style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                              color: statusColor,
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ],
+                  ],
+                ),
                     const SizedBox(height: 2),
                     Text(
                       rep.isRestRep

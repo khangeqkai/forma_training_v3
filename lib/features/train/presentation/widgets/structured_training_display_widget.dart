@@ -51,9 +51,13 @@ class _StructuredTrainingDisplayWidgetState
       return const SizedBox.shrink();
     }
 
-    // Rest phase has highest priority
+    // Rest phase has highest priority. DOWN comes before the pull prompt:
+    // when the user lets go, the rep's threshold flag is reset before the rep
+    // is saved, and DOWN must stay until the next rep or rest begins.
     if (sessionState.isInRestPhase) {
       return _buildRestState(sessionState);
+    } else if (sessionState.isShowingDown) {
+      return _buildDownState(failed: sessionState.isFailedDown);
     } else if (!widget.hasReachedThreshold) {
       // Show LEFT/RIGHT HAND message before 2kg threshold
       // Hide all gradients during this state
@@ -64,8 +68,6 @@ class _StructuredTrainingDisplayWidgetState
         }
       });
       return _buildPullState(sessionState);
-    } else if (sessionState.isShowingDown) {
-      return _buildDownState(failed: sessionState.isFailedDown);
     } else if ((sessionState.isInHoldPhase || _animationService.isInGracePeriod) &&
         sessionState.remainingHoldTime > 0) {
       // Hide all gradients during hold state

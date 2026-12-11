@@ -162,7 +162,15 @@ abstract final class TrainStrings {
 
   // Rep sheet: several reps at once
   static const String howMany = 'How many';
-  static const String switchHandsEachRep = 'Switch hands each rep';
+  static const String repOrder = 'Order';
+  static const String orderAlternate = 'Switch each rep';
+
+  /// "Left, then right".
+  static String orderOneThenOther(String first, String other) =>
+      '$first, then ${other.toLowerCase()}';
+
+  /// "Left only".
+  static String orderSameHand(String hand) => '$hand only';
   static const String restBetween = 'Rest between';
   static const String fewer = 'Fewer';
   static const String more = 'More';

@@ -26,7 +26,7 @@ void main() {
       final reps = const RepetitionRun(
         firstHand: _right,
         count: 3,
-        switchHands: true,
+        order: RepOrder.alternate,
         holdSeconds: 7,
         leftTarget: 24,
         rightTarget: 22,
@@ -43,7 +43,7 @@ void main() {
       final reps = const RepetitionRun(
         firstHand: _left,
         count: 3,
-        switchHands: false,
+        order: RepOrder.sameHand,
         holdSeconds: 10,
         leftTarget: 80,
         rightTarget: null,
@@ -52,12 +52,45 @@ void main() {
       expect(reps.map((r) => r.type), [_left, _left, _left]);
     });
 
+    test('one hand, then the other: the first hand gets the odd rep', () {
+      RepetitionRun run(int count) => RepetitionRun(
+            firstHand: _right,
+            count: count,
+            order: RepOrder.oneHandThenOther,
+            holdSeconds: 7,
+            leftTarget: 24,
+            rightTarget: 22,
+            restBetweenSeconds: 0,
+          );
+      expect(run(6).build(newId).map((r) => r.type),
+          [_right, _right, _right, _left, _left, _left]);
+      expect(run(5).build(newId).map((r) => r.type),
+          [_right, _right, _right, _left, _left]);
+      expect(run(1).build(newId).map((r) => r.type), [_right]);
+    });
+
+    test('one hand, then the other keeps each hand\'s target and the rests',
+        () {
+      final reps = const RepetitionRun(
+        firstHand: _left,
+        count: 4,
+        order: RepOrder.oneHandThenOther,
+        holdSeconds: 7,
+        leftTarget: 24,
+        rightTarget: 22,
+        restBetweenSeconds: 25,
+      ).build(newId);
+      expect(reps.map((r) => r.type),
+          [_left, _rest, _left, _rest, _right, _rest, _right]);
+      expect(reps.map((r) => r.targetLoad), [24, null, 24, null, 22, null, 22]);
+    });
+
     test('a hand without a target is refused', () {
       expect(
         () => const RepetitionRun(
           firstHand: _left,
           count: 2,
-          switchHands: true,
+          order: RepOrder.alternate,
           holdSeconds: 7,
           leftTarget: 80,
           rightTarget: null,
@@ -159,7 +192,7 @@ void main() {
       const run = RepetitionRun(
         firstHand: _left,
         count: 2,
-        switchHands: true,
+        order: RepOrder.alternate,
         holdSeconds: 7,
         leftTarget: 80,
         rightTarget: 80,

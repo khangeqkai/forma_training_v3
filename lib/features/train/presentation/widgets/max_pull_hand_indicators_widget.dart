@@ -65,7 +65,7 @@ class MaxPullHandIndicatorsWidget extends ConsumerWidget {
               right: 0,
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final containerWidth = constraints.maxWidth / 2; // Same calculation as L container
+                  final containerWidth = (constraints.maxWidth - AppSpacing.sm) / 2; // Same as the hand boxes
                   final iconSize = ResponsiveUtils.responsiveIconSize(context, AppIconSizes.sm);
                   
                   return AnimatedContainer(
@@ -98,6 +98,7 @@ class MaxPullHandIndicatorsWidget extends ConsumerWidget {
                                 : const SizedBox.shrink(),
                           ),
                         ),
+                        AppSizedBox.widthSm,
                         // R container area - show SVG only if right is selected
                         Container(
                           width: containerWidth,

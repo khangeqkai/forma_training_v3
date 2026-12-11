@@ -176,7 +176,7 @@ Every layout number is 0, 1, 2, 4 or a multiple of 8, and comes from a token:
 - **Dialogs and picker sheets**: `GlassDialog` / `GlassPanel` (`lib/core/widgets/glass_panel.dart`), or `GlassmorphicDialogWidget` for icon (`DialogIconBadge`) + title + message + actions. No `AlertDialog` or bare `Dialog`. A dialog that must be answered (`barrierDismissible: false`) also blocks system and browser back: `GlassmorphicDialogWidget` does it for you, other dialogs wrap themselves in `PopScope(canPop: false)` and make back do what Cancel does.
 - **Form fields**: `FormFieldSurface` (`lib/core/widgets/form_field_surface.dart`) draws every field's box at 56px; the theme's input decoration removes borders and pads text with `AppEdgeInsets.formField`, so fields only add hint/label/suffix.
 - **Page titles**: `headlineMedium` on tab and page headers; card titles `titleLarge`, so the page title leads.
-- **Chips**: `FilterChip` / `InputChip` / `ActionChip` styled only by the theme's `chipTheme` (selected = gold).
+- **Chips**: `FilterChip` / `InputChip` / `ActionChip` / `ChoiceChip` styled only by the theme's `chipTheme` (selected = gold).
 - **Buttons**: `FilledButton` (primary), `OutlinedButton` / `TextButton` (secondary), themed in `AppTheme`; no `ElevatedButton`. Destructive: `FilledButton.styleFrom(backgroundColor: colorScheme.error, foregroundColor: colorScheme.onError)`.
 - **Snackbars**: `SnackBarService` only (`showSuccess`/`showWarning`/`showError`/`showInfo`); the theme gives them the card surface. Never set a snackbar `backgroundColor`.
 - **Feedback colour**: `NotificationTone` (`lib/core/theme/notification_tone.dart`) is the only status colour in pop-ups: info white, success green, warning amber, error red. Snackbar icons and `DialogIconBadge` (`lib/core/widgets/dialog_icon_badge.dart`, the icon at the top of a dialog) take a tone. Dialog and sheet frames are a neutral hairline. Brand orange (`accent`) never marks status: users read it as a warning.
@@ -286,6 +286,7 @@ Text scales by itself (see Typography).
 
 - **Single source of truth**: `/lib/core/widgets/unified_bottom_bar.dart`
 - **Factory patterns**: `UnifiedBottomBar.backOnly()`, `backAndAdd()`, `backAndSave()`, `backAndSkip()` (pass `skipLabel` for a labelled pill), `saveOrDiscard()`
+- **Tab switch**: `TabFadeThrough` fades the main tabs through (300 ms, instant with reduce motion). Pages pushed on top keep the platform's own transition.
 - **Main navigation**: `CustomBottomNavigation` is Home (circle), Train (centre pill, `AppTab.train` → `TrainingPage`, the workout list with Playground and Benchmarks pills and a "+" for a new workout) and Analytics (circle). Profile has no bar item: the Home header avatar opens `AppTab.profile`.
 - **Geometry**: `BottomBarGeometry` (`lib/core/theme/bottom_bar_geometry.dart`) is the only source of the bar's size and position. The main navigation bar, `UnifiedBottomBar`, content clearance under the bar (`contentClearance`) and the training chart baseline all read it; `test/design_system/bottom_bar_alignment_test.dart` pins the bars to it.
 - **Usage**: Place directly in Stack - `Stack([SafeArea(child: content), UnifiedBottomBar.backOnly()])`
@@ -369,7 +370,7 @@ Map exceptions to `DeviceFailure` codes in `ble_error_classifier.dart`, by excep
 ## Workout Editor
 
 `TrainingConfigurationPage` holds the sets; `TrainingConfigurationRepActions` (mixin) handles reps, select mode and bulk edits; every change goes through `TrainingConfigurationEditorService`.
-- **Adding reps**: `RepetitionSheet.add` opens on `NextRepStart` (the other hand, the workout's last hold, target and rest) and builds a `RepetitionRun` (several reps, switching hands, rests between). In kg mode each hand has its own target; a % target is of each hand's max, so one wheel serves both.
+- **Adding reps**: `RepetitionSheet.add` opens on `NextRepStart` (the other hand, the workout's last hold, target and rest) and builds a `RepetitionRun` (several reps in a `RepOrder`: switching each rep, one hand then the other, or one hand only; rests between). "How many" sits last, just above the button, so the rows it reveals appear above it and its + never moves. In kg mode each hand has its own target; a % target is of each hand's max, so one wheel serves both.
 - **Editing several**: `BulkEditSheet` returns a `RepetitionEdit`; only a wheel the user moves changes anything, mixed values show "Mixed", and the change offers Undo.
 - **No made-up targets**: a wheel's starting place is never saved as a target; a rep with no target gets one only when the user moves the wheel.
 - **Sheets in a Cupertino popup** wrap their content in `Material(type: MaterialType.transparency)`: chips, buttons and switches need a Material.
@@ -395,6 +396,7 @@ Cards that compare sessions (session overview, Home, Analytics trends) share the
 **NEVER** add `SystemChrome.setSystemUIOverlayStyle` in individual pages - system UI is app-wide.
 
 ## Common Issues
+- **`Positioned` outermost**: a widget placed in a `Stack` that returns `Positioned` must return it as its outermost widget. Wrapped in anything else (an `AnimatedOpacity`), a debug build only logs "Incorrect use of ParentDataWidget" but a release build throws and shows Flutter's grey error box over the screen. Tests see it as an exception (`training_display_widget_test.dart`).
 - **Code Generation**: Run build_runner after modifying annotated classes
 - **BLE Permissions**: Ensure proper permission handling for device connectivity  
 - **State Persistence**: Use SharedPreferences through proper service layer abstraction

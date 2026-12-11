@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../domain/entities/navigation_state.dart';
 import '../controllers/navigation_controller.dart';
 import '../widgets/custom_bottom_navigation.dart';
+import '../widgets/tab_fade_through.dart';
 import '../../../home/presentation/pages/home_page.dart';
 import '../../../train/presentation/pages/training_page.dart';
 import '../../../analytics/presentation/pages/analytics_page.dart';
@@ -18,19 +19,6 @@ class MainNavigationPage extends ConsumerStatefulWidget {
 }
 
 class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
-  final PageController _pageController = PageController();
-
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
-  }
-
   Widget _getCurrentScreen(AppTab currentTab) {
     switch (currentTab) {
       case AppTab.train:
@@ -46,7 +34,7 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
 
   void _onTabSelected(AppTab tab) {
     ref.read(navigationControllerProvider.notifier).changeTab(tab);
-    
+
     // Refresh battery levels when navigating to home tab
     if (tab == AppTab.home) {
       final deviceState = ref.read(deviceControllerProvider);
@@ -72,7 +60,10 @@ class _MainNavigationPageState extends ConsumerState<MainNavigationPage> {
         child: Stack(
           children: [
             // Main content flows under floating navigation
-            _getCurrentScreen(navigationState.currentTab),
+            TabFadeThrough(
+              tabKey: navigationState.currentTab,
+              child: _getCurrentScreen(navigationState.currentTab),
+            ),
             // Bottom navigation positioned above Android navigation
             Positioned(
               left: 0,
