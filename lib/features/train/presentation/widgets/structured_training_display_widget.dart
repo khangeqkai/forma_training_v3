@@ -221,71 +221,78 @@ class _StructuredTrainingDisplayWidgetState
         duration: style.animationDuration,
         curve: style.animationCurve,
         opacity: 1.0,
-        child: AnimatedContainer(
-          duration: countSwitch,
+        // The border sits on a box that is never animated: a gradient border
+        // can't be interpolated (BoxBorder.lerp throws), so animating the
+        // whole decoration failed on every rebuild of the countdown and a
+        // release build drew its grey error box over the screen. Only the
+        // fill animates, inside the border.
+        child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: finalCount ? colorScheme.primary : style.backgroundColor,
             borderRadius: AppBorderRadii.lg,
             border: TrainingDisplayWidgetUtils.getBorder(context, style),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(AppBorderRadius.lg -
                 TrainingDisplayConstants.borderRadiusOffset),
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                // Depleting animation bar (gone once the box turns white)
-                if (!finalCount)
-                  Positioned.fill(
-                    child: AnimatedBuilder(
-                      animation: _animationService.depletionAnimation ??
-                          const AlwaysStoppedAnimation(0.0),
-                      builder: (context, child) {
-                        final progress =
-                            _animationService.depletionAnimation?.value ?? 0.0;
-                        return Align(
-                          alignment: Alignment.centerLeft,
-                          child: FractionallySizedBox(
-                            widthFactor: progress,
-                            child: Container(
-                              decoration: const BoxDecoration(
-                                color: barColor,
+            child: AnimatedContainer(
+              duration: countSwitch,
+              color: finalCount ? colorScheme.primary : style.backgroundColor,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  // Depleting animation bar (gone once the box turns white)
+                  if (!finalCount)
+                    Positioned.fill(
+                      child: AnimatedBuilder(
+                        animation: _animationService.depletionAnimation ??
+                            const AlwaysStoppedAnimation(0.0),
+                        builder: (context, child) {
+                          final progress =
+                              _animationService.depletionAnimation?.value ?? 0.0;
+                          return Align(
+                            alignment: Alignment.centerLeft,
+                            child: FractionallySizedBox(
+                              widthFactor: progress,
+                              child: Container(
+                                decoration: const BoxDecoration(
+                                  color: barColor,
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                // Text with proper padding
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.lg,
-                    vertical: AppSpacing.md,
-                  ),
-                  child: ReadoutLine(
-                    child: AnimatedDefaultTextStyle(
-                      duration: countSwitch,
-                      style: AppTextTheme.readout.copyWith(
-                            color: finalCount
-                                ? colorScheme.onPrimary
-                                : colorScheme.primary,
-                          ),
-                      child: Text(
-                        finalCount
-                            ? TrainStrings.restFinalCount(
-                                sessionState.remainingRestTime)
-                            : TrainStrings.restCountdown(
-                                sessionState.remainingRestTime),
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                  // Text with proper padding
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                      vertical: AppSpacing.md,
+                    ),
+                    child: ReadoutLine(
+                      child: AnimatedDefaultTextStyle(
+                        duration: countSwitch,
+                        style: AppTextTheme.readout.copyWith(
+                              color: finalCount
+                                  ? colorScheme.onPrimary
+                                  : colorScheme.primary,
+                            ),
+                        child: Text(
+                          finalCount
+                              ? TrainStrings.restFinalCount(
+                                  sessionState.remainingRestTime)
+                              : TrainStrings.restCountdown(
+                                  sessionState.remainingRestTime),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

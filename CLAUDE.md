@@ -429,6 +429,7 @@ Cards that compare sessions (session overview, Home, Analytics trends) share the
 
 ## Common Issues
 - **`Positioned` outermost**: a widget placed in a `Stack` that returns `Positioned` must return it as its outermost widget. Wrapped in anything else (an `AnimatedOpacity`), a debug build only logs "Incorrect use of ParentDataWidget" but a release build throws and shows Flutter's grey error box over the screen. Tests see it as an exception (`training_display_widget_test.dart`).
+- **No animated gradient borders**: `GradientBoxBorder` can't be interpolated (`BoxBorder.lerp` throws), so it never goes in the decoration of an `AnimatedContainer` (or any decoration tween): every rebuild throws, and a release build draws the grey error box. Put the border on a plain `Container` and animate only the fill inside it (the rest box in `structured_training_display_widget.dart`). A debug test that builds once won't catch it: pump a second state (`structured_readout_states_test.dart`).
 - **Code Generation**: Run build_runner after modifying annotated classes
 - **BLE Permissions**: Ensure proper permission handling for device connectivity  
 - **State Persistence**: Use SharedPreferences through proper service layer abstraction
